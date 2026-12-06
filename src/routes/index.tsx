@@ -1,16 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Wallet, ArrowUpRight, Check, ChevronLeft, ChevronRight, Loader2, Lock, PlayCircle, RefreshCw, X } from "lucide-react";
+import { Wallet, ArrowUpRight, Check, ChevronLeft, ChevronRight, Loader2, PlayCircle, RefreshCw, X } from "lucide-react";
 import { getPrices, type CoinPrice } from "@/lib/prices.functions";
 import { EthIcon, TonIcon } from "@/components/airdrop/NetworkIcons";
 import { DICTS, RTL, pickLang, type Lang } from "@/lib/i18n";
 import { openTelegram, showAdsgramAd, telegramLanguage, webApp } from "@/lib/telegram";
-import { NFT_PRICE_TON, payForNft } from "@/lib/nft-payment";
+import { NftExperience } from "@/components/airdrop/NftExperience";
 import { AD_REWARD_USD, TASK_REWARD_USD, usdToAnime } from "@/lib/rewards";
 import animeCoin from "@/assets/coins/anime.webp";
 import gramCoin from "@/assets/coins/gram.webp";
-import nftArt from "@/assets/nft/nft-golden-core.jpg";
 
 const pricesQuery = queryOptions({ queryKey: ["prices"], queryFn: () => getPrices(), refetchInterval: 60_000 });
 
@@ -25,7 +24,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.prefetchQuery(pricesQuery),
+  loader: ({ context }) => context.queryClient.ensureQueryData(pricesQuery),
   component: Airdrop,
 });
 
@@ -45,7 +44,7 @@ const fmt = (n: number, d = 2) => n.toLocaleString("en-US", { maximumFractionDig
 const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: n < 1 ? 6 : 2 });
 
 function Airdrop() {
-  const { data: prices, isFetching, refetch } = useQuery(pricesQuery);
+  const { data: prices, isFetching, refetch } = useSuspenseQuery(pricesQuery);
   const [lang, setLang] = useState<Lang>("en");
   const t = DICTS[lang];
   const rtl = RTL.includes(lang);
@@ -64,7 +63,7 @@ function Airdrop() {
     document.documentElement.dir = RTL.includes(l) ? "rtl" : "ltr";
   }, []);
 
-  const priceOf = (k: CoinKey): CoinPrice | null => (prices ? prices[k] : null);
+  const priceOf = (k: CoinKey): CoinPrice | null => prices[k];
   const animePrice = priceOf("anime")?.usd ?? null;
   const total = useMemo(() => COINS.reduce((s, c) => s + balances[c.key] * (priceOf(c.key)?.usd ?? 0), 0), [balances, prices]);
   const addAnime = (n: number) => setBalances((b) => ({ ...b, anime: Math.round((b.anime + n) * 100) / 100 }));
@@ -94,7 +93,7 @@ function Airdrop() {
 
         <section className="mt-8 text-center">
           <p className="text-sm text-muted-foreground">{t.total}</p>
-          <p className="mt-2 text-5xl font-semibold tracking-tight" dir="ltr">{prices ? usd(total) : "—"}</p>
+          <p className="mt-2 text-5xl font-semibold tracking-tight" dir="ltr">{usd(total)}</p>
           <p className="mt-2 text-xs text-muted-foreground">{t.live}</p>
         </section>
 
@@ -208,92 +207,88 @@ function WithdrawSheet({ coin, balance, price, t, Chevron, onClose }: {
   const [step, setStep] = useState<"form" | "nft" | "paid">("form");
   const [dest, setDest] = useState<string>("wallet");
   const ex = EXCHANGES.find((e) => e.id === dest);
-  const [paying, setPaying] = useState(false);
-  const [payErr, setPayErr] = useState("");
-  const buy = async () => {
-    setPaying(true); setPayErr("");
-    try { await payForNft(); setStep("paid"); webApp()?.HapticFeedback?.notificationOccurred("success"); }
-    catch { setPayErr(t.payFail); }
-    finally { setPaying(false); }
-  };
   const eth = coin.network === "Ethereum";
   const n = Number(amount);
   const addrOk = (eth ? ETH_RE : TON_RE).test(address.trim());
   const amtOk = n >= coin.minWithdraw && n <= balance;
 
+  if (step === "nft") {
+    return <NftExperience t={t} Chevron={Chevron} onBack={() => setStep("form")} onClose={onClose} onPaid={() => setStep("paid")} />;
+  }
+
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/30 backdrop-blur-sm" onClick={onClose}>
-      <div className="w-full max-w-md rounded-t-[2rem] bg-card p-5 pb-8 shadow-xl" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/25 backdrop-blur-sm" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label={`${t.withdraw} ${coin.symbol}`} className="max-h-[96dvh] w-full max-w-md overflow-y-auto rounded-t-[1.75rem] bg-card px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-border" />
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <img src={coin.img} alt="" className="size-8 rounded-full" />
-            <h3 className="font-semibold">{t.withdraw} {coin.symbol}</h3>
+        <header className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <img src={coin.img} alt="" className="size-11 rounded-full" />
+            <div>
+              <h3 className="font-semibold">{t.withdraw} {coin.symbol}</h3>
+              <p className={`mt-0.5 flex items-center gap-1 text-xs ${eth ? "text-eth" : "text-ton"}`}>
+                {eth ? <EthIcon className="h-3 w-3" /> : <TonIcon className="size-3" />} {coin.network}
+              </p>
+            </div>
           </div>
-          <button onClick={onClose} aria-label={t.close} className="grid size-8 place-items-center rounded-full bg-secondary"><X className="size-4" /></button>
-        </div>
+          <button type="button" onClick={onClose} aria-label={t.close} className="grid size-9 place-items-center rounded-full bg-secondary text-muted-foreground"><X className="size-4" /></button>
+        </header>
 
         {step === "paid" ? (
-          <div className="py-10 text-center">
-            <div className="mx-auto grid size-14 place-items-center rounded-full bg-success text-primary-foreground"><Check className="size-7" /></div>
-            <p className="mt-4 font-semibold">{t.paid}</p>
+          <div className="py-12 text-center">
+            <div className="mx-auto grid size-16 place-items-center rounded-full bg-success text-primary-foreground"><Check className="size-8" /></div>
+            <p className="mt-5 text-lg font-semibold">{t.paid}</p>
             <p className="mt-1 text-sm text-muted-foreground">{t.sentBody} {coin.network}</p>
-          </div>
-        ) : step === "nft" ? (
-          <div className="pt-6 text-center">
-            <div className="relative mx-auto size-28">
-              <img src={nftArt} alt="NFT" className="size-28 rounded-3xl object-cover" />
-              <span className="absolute -bottom-2 -end-2 grid size-9 place-items-center rounded-full bg-primary text-primary-foreground ring-4 ring-card"><Lock className="size-4" /></span>
-            </div>
-            <p className="mt-5 text-lg font-semibold">{t.nftTitle}</p>
-            <p className="mx-auto mt-1 max-w-xs text-sm text-muted-foreground">{t.nftBody}</p>
-            <button onClick={buy} disabled={paying} className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground disabled:opacity-50">
-              {paying ? <Loader2 className="size-4 animate-spin" /> : <TonIcon className="size-4" />} {t.buyNft} · {NFT_PRICE_TON} TON
-            </button>
-            {payErr && <p className="mt-2 text-xs text-destructive">{payErr}</p>}
-            <button onClick={() => setStep("form")} className="mt-2 w-full py-2 text-sm text-muted-foreground">{t.back}</button>
+            <button type="button" onClick={onClose} className="mt-6 w-full rounded-2xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground">{t.close}</button>
           </div>
         ) : (
-          <div className="mt-5 space-y-4">
-            <div className={`flex items-center gap-2 rounded-2xl bg-secondary px-4 py-3 text-sm ${eth ? "text-eth" : "text-ton"}`}>
-              {eth ? <EthIcon className="h-4 w-4" /> : <TonIcon className="size-4" />}
-              <span className="font-medium">{t.network}: {coin.network}</span>
+          <div className="mt-4 space-y-4">
+            <div className="flex items-center justify-between rounded-2xl bg-secondary px-4 py-3">
+              <span className="text-xs text-muted-foreground">{t.available}</span>
+              <div className="text-end" dir="ltr">
+                <p className="text-sm font-semibold">{fmt(balance)} {coin.symbol}</p>
+                <p className="text-xs text-muted-foreground">{price ? usd(balance * price.usd) : "—"}</p>
+              </div>
             </div>
-            <div>
-              <span className="text-xs text-muted-foreground">{t.sendTo}</span>
-              <div className="mt-1.5 -mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
-                <DestChip active={dest === "wallet"} onClick={() => setDest("wallet")} label={t.myWallet} icon={<Wallet className="size-4" />} />
+
+            <section>
+              <h4 className="text-xs font-medium text-muted-foreground">{t.sendTo}</h4>
+              <div className="mt-2 grid grid-cols-4 gap-2">
+                <DestChip active={dest === "wallet"} onClick={() => setDest("wallet")} label={t.myWallet} icon={<Wallet className="size-[1.1rem]" />} />
                 {EXCHANGES.map((e) => (
                   <DestChip key={e.id} active={dest === e.id} onClick={() => setDest(e.id)} label={e.name}
-                    icon={<img src={logo(e.domain)} alt="" width={16} height={16} className="size-4 rounded" loading="lazy" />} />
+                    icon={<img src={logo(e.domain)} alt="" width={18} height={18} className="size-[1.1rem] rounded" loading="lazy" />} />
                 ))}
               </div>
               {ex && (
-                <p className="mt-2 rounded-2xl bg-secondary px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+                <p className="mt-2 rounded-xl bg-secondary px-3 py-2.5 text-[0.7rem] leading-relaxed text-muted-foreground">
                   {t.exHint.replace("{ex}", ex.name).replace("{coin}", coin.symbol).replace("{net}", coin.network)}
                 </p>
               )}
-            </div>
+            </section>
+
             <label className="block">
-              <span className="text-xs text-muted-foreground">{ex ? `${t.depositAddr} · ${ex.name}` : t.address}</span>
-              <input dir="ltr" value={address} onChange={(e) => setAddress(e.target.value)} placeholder={eth ? "0x…" : "UQ…"}
-                className="mt-1 w-full rounded-2xl border border-input bg-background px-4 py-3 font-mono text-sm outline-hidden focus:border-ring" />
-              {address && !addrOk && <span className="mt-1 block text-xs text-destructive">{t.invalidAddr}</span>}
+              <span className="text-xs font-medium text-muted-foreground">{ex ? `${t.depositAddr} · ${ex.name}` : t.address}</span>
+              <input dir="ltr" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={address} onChange={(e) => setAddress(e.target.value)} placeholder={eth ? "0x…" : "UQ…"}
+                className="mt-2 w-full rounded-xl border border-transparent bg-secondary px-4 py-3.5 font-mono text-sm outline-hidden transition focus:border-ring focus:bg-card" />
+              {address && !addrOk && <span className="mt-1.5 block text-xs text-destructive">{t.invalidAddr}</span>}
             </label>
+
             <label className="block">
-              <div className="flex justify-between text-xs text-muted-foreground">
-                <span>{t.amount}</span>
-                <button type="button" onClick={() => setAmount(String(balance))} className="font-semibold text-accent">{t.max}: {fmt(balance)}</button>
+              <span className="text-xs font-medium text-muted-foreground">{t.amount}</span>
+              <div className="mt-2 flex items-center rounded-xl border border-transparent bg-secondary px-4 transition focus-within:border-ring focus-within:bg-card" dir="ltr">
+                <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00"
+                  className="min-w-0 flex-1 bg-transparent py-3.5 text-lg font-semibold outline-hidden" />
+                <button type="button" onClick={() => setAmount(String(balance))} className="rounded-lg bg-card px-2.5 py-1.5 text-[0.65rem] font-bold text-accent ring-1 ring-border">{t.max}</button>
+                <span className="ms-3 text-xs font-semibold text-muted-foreground">{coin.symbol}</span>
               </div>
-              <input dir="ltr" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0"
-                className="mt-1 w-full rounded-2xl border border-input bg-background px-4 py-3 text-sm outline-hidden focus:border-ring" />
-              <span className="mt-1 block text-xs text-muted-foreground" dir="ltr">
+              <span className="mt-1.5 block text-xs text-muted-foreground" dir="ltr">
                 {t.min} {fmt(coin.minWithdraw)} {coin.symbol}{price && n > 0 ? ` · ≈ ${usd(n * price.usd)}` : ""}
               </span>
             </label>
-            <button disabled={!addrOk || !amtOk} onClick={() => setStep("nft")}
-              className="flex w-full items-center justify-center gap-1 rounded-2xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground disabled:opacity-30">
-              {t.confirm} <Chevron className="size-4" />
+
+            <button type="button" disabled={!addrOk || !amtOk} onClick={() => setStep("nft")}
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-sm font-semibold text-primary-foreground transition active:scale-[0.99] disabled:opacity-30">
+              {t.confirm} <ArrowUpRight className="size-4" />
             </button>
           </div>
         )}
@@ -304,9 +299,9 @@ function WithdrawSheet({ coin, balance, price, t, Chevron, onClose }: {
 
 function DestChip({ active, onClick, label, icon }: { active: boolean; onClick: () => void; label: string; icon: ReactNode }) {
   return (
-    <button type="button" onClick={onClick}
-      className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium ring-1 ${active ? "bg-primary text-primary-foreground ring-primary" : "bg-card text-foreground ring-border"}`}>
-      {icon}{label}
+    <button type="button" onClick={onClick} aria-pressed={active}
+      className={`flex min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl px-1 py-2 text-[0.65rem] font-medium ring-1 transition ${active ? "bg-primary text-primary-foreground ring-primary" : "bg-secondary text-muted-foreground ring-transparent"}`}>
+      {icon}<span className="max-w-full truncate">{label}</span>
     </button>
   );
 }

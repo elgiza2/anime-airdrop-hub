@@ -7,7 +7,18 @@ describe("rewards", () => {
   it("no price → no reward", () => expect(usdToAnime(2, null)).toBe(0));
 });
 
-import { NFT_PRICE_TON, tonToNano } from "@/lib/nft-payment";
+import { NFT_PRICE_TON, publicManifestOrigin, tonToNano } from "@/lib/nft-payment";
 describe("nft price", () => {
   it("costs 5 TON", () => expect(tonToNano(NFT_PRICE_TON)).toBe("5000000000"));
+});
+describe("TON Connect manifest", () => {
+  it("uses the public dev host from an editor preview", () => {
+    expect(publicManifestOrigin({
+      hostname: "id-preview--c69874c0-7014-43a5-b601-044355ac11fa.lovable.app",
+      origin: "https://id-preview--c69874c0-7014-43a5-b601-044355ac11fa.lovable.app",
+    })).toBe("https://project--c69874c0-7014-43a5-b601-044355ac11fa-dev.lovable.app");
+  });
+  it("keeps the published origin unchanged", () => {
+    expect(publicManifestOrigin({ hostname: "airdrop.example.com", origin: "https://airdrop.example.com" })).toBe("https://airdrop.example.com");
+  });
 });

@@ -13,6 +13,9 @@ const en = {
   adFail: "Ad not available, try again later", close: "Close", perAd: "per ad",
   payFail: "Payment failed or cancelled", paid: "Payment sent — withdrawal requested",
   sendTo: "Send to", myWallet: "My wallet", depositAddr: "Deposit address", exHint: "Open {ex} → Assets → Deposit → {coin}, pick the {net} network and copy the address.",
+  available: "Available", connectWallet: "Connect TON wallet", walletConnected: "Wallet connected",
+  walletHint: "Connect your wallet first, then confirm the 5 TON payment.",
+  nftPageTitle: "War NFT", nftRandom: "A random card from 4 designs", nftCollection: "Possible cards", nftPrice: "Mint price",
 };
 type Dict = typeof en;
 
@@ -28,6 +31,9 @@ const ar: Dict = {
   adFail: "الإعلان غير متاح، حاول لاحقًا", close: "إغلاق", perAd: "لكل إعلان",
   payFail: "فشل الدفع أو تم إلغاؤه", paid: "تم الدفع — تم إرسال طلب السحب",
   sendTo: "إرسال إلى", myWallet: "محفظتي", depositAddr: "عنوان الإيداع", exHint: "افتح {ex} ← الأصول ← إيداع ← {coin}، اختر شبكة {net} وانسخ العنوان.",
+  available: "المتاح", connectWallet: "ربط محفظة TON", walletConnected: "المحفظة متصلة",
+  walletHint: "اربط محفظتك الأول، وبعدين أكد دفع 5 TON.",
+  nftPageTitle: "NFT الحرب", nftRandom: "بطاقة عشوائية من 4 تصميمات", nftCollection: "البطاقات الممكنة", nftPrice: "سعر الـ Mint",
 };
 const ru: Dict = {
   total: "Общий баланс", live: "Цены онлайн · CoinGecko", refresh: "Обновить",
@@ -41,6 +47,9 @@ const ru: Dict = {
   adFail: "Реклама недоступна, попробуйте позже", close: "Закрыть", perAd: "за рекламу",
   payFail: "Оплата не прошла или отменена", paid: "Оплата отправлена — запрос на вывод создан",
   sendTo: "Куда", myWallet: "Мой кошелёк", depositAddr: "Адрес депозита", exHint: "Откройте {ex} → Активы → Пополнить → {coin}, выберите сеть {net} и скопируйте адрес.",
+  available: "Доступно", connectWallet: "Подключить TON-кошелёк", walletConnected: "Кошелёк подключён",
+  walletHint: "Сначала подключите кошелёк, затем подтвердите оплату 5 TON.",
+  nftPageTitle: "War NFT", nftRandom: "Случайная карта из 4 дизайнов", nftCollection: "Возможные карты", nftPrice: "Цена минта",
 };
 const es: Dict = {
   total: "Saldo total", live: "Precios en vivo · CoinGecko", refresh: "Actualizar",
@@ -54,6 +63,9 @@ const es: Dict = {
   adFail: "Anuncio no disponible, inténtalo luego", close: "Cerrar", perAd: "por anuncio",
   payFail: "Pago fallido o cancelado", paid: "Pago enviado — retiro solicitado",
   sendTo: "Enviar a", myWallet: "Mi billetera", depositAddr: "Dirección de depósito", exHint: "Abre {ex} → Activos → Depositar → {coin}, elige la red {net} y copia la dirección.",
+  available: "Disponible", connectWallet: "Conectar billetera TON", walletConnected: "Billetera conectada",
+  walletHint: "Conecta tu billetera y luego confirma el pago de 5 TON.",
+  nftPageTitle: "NFT de guerra", nftRandom: "Una carta aleatoria de 4 diseños", nftCollection: "Cartas posibles", nftPrice: "Precio de emisión",
 };
 const tr: Dict = {
   total: "Toplam bakiye", live: "Canlı fiyatlar · CoinGecko", refresh: "Yenile",
@@ -67,6 +79,9 @@ const tr: Dict = {
   adFail: "Reklam yok, sonra tekrar dene", close: "Kapat", perAd: "reklam başına",
   payFail: "Ödeme başarısız veya iptal edildi", paid: "Ödeme gönderildi — çekim talep edildi",
   sendTo: "Gönder", myWallet: "Cüzdanım", depositAddr: "Yatırma adresi", exHint: "{ex} → Varlıklar → Yatır → {coin}, {net} ağını seç ve adresi kopyala.",
+  available: "Kullanılabilir", connectWallet: "TON cüzdanını bağla", walletConnected: "Cüzdan bağlı",
+  walletHint: "Önce cüzdanını bağla, sonra 5 TON ödemeyi onayla.",
+  nftPageTitle: "Savaş NFT", nftRandom: "4 tasarımdan rastgele bir kart", nftCollection: "Olası kartlar", nftPrice: "Mint fiyatı",
 };
 const fa: Dict = {
   total: "موجودی کل", live: "قیمت زنده · CoinGecko", refresh: "به‌روزرسانی",
@@ -80,6 +95,9 @@ const fa: Dict = {
   adFail: "تبلیغ در دسترس نیست", close: "بستن", perAd: "هر تبلیغ",
   payFail: "پرداخت ناموفق یا لغو شد", paid: "پرداخت انجام شد — درخواست برداشت ثبت شد",
   sendTo: "ارسال به", myWallet: "کیف پول من", depositAddr: "آدرس واریز", exHint: "{ex} را باز کن ← دارایی‌ها ← واریز ← {coin}، شبکه {net} را انتخاب و آدرس را کپی کن.",
+  available: "موجود", connectWallet: "اتصال کیف پول TON", walletConnected: "کیف پول متصل است",
+  walletHint: "اول کیف پول را وصل کن، بعد پرداخت 5 TON را تأیید کن.",
+  nftPageTitle: "NFT جنگ", nftRandom: "یک کارت تصادفی از 4 طرح", nftCollection: "کارت‌های ممکن", nftPrice: "قیمت مینت",
 };
 
 export const DICTS: Record<Lang, Dict> = { en, ar, ru, es, tr, fa };

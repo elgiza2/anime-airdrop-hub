@@ -161,3 +161,64 @@
     color: var(--color-foreground);
   }
 }
+
+/* Original NFT page art direction, scoped so the light Airdrop stays unchanged. */
+:root {
+  --nft-night: radial-gradient(120% 80% at 50% 0%, oklch(0.18 0 0) 0%, oklch(0.06 0 0) 55%, oklch(0.06 0 0) 100%);
+  --nft-back: radial-gradient(90% 70% at 50% 35%, oklch(0.32 0.06 75) 0%, oklch(0.16 0.02 70) 70%);
+  --pass-frame: linear-gradient(150deg, oklch(0.92 0.19 122), oklch(0.92 0.19 122) 35%, oklch(0.92 0.19 122) 65%, oklch(0.38 0 0));
+  --pass-shine: linear-gradient(115deg, transparent 30%, oklch(0.96 0.01 122 / 0.36) 45%, oklch(0.92 0.19 122 / 0.22) 52%, transparent 65%);
+  --pass-glow: 0 18px 50px -12px oklch(0.92 0.19 122 / 0.5), 0 0 0 1px oklch(0.88 0.01 122 / 0.28);
+  --pass-number: linear-gradient(180deg, oklch(0.98 0.01 122), oklch(0.92 0.19 122) 70%, oklch(0.92 0.19 122));
+  --rarity-common: oklch(0.78 0.03 85);
+  --rarity-rare: oklch(0.72 0.12 230);
+  --rarity-epic: oklch(0.66 0.2 25);
+  --rarity-legendary: oklch(0.84 0.15 82);
+}
+
+.nft-scope {
+  --accent: oklch(0.92 0.19 122);
+  --accent-foreground: oklch(0.13 0 0);
+  --glass-bg: oklch(0.19 0 0);
+  --glass-border: oklch(1 0 0 / 0.08);
+  --gradient-cta: linear-gradient(135deg, oklch(0.92 0.19 122), oklch(0.92 0.19 122));
+}
+
+@theme inline {
+  --color-rarity-common: var(--rarity-common);
+  --color-rarity-rare: var(--rarity-rare);
+  --color-rarity-epic: var(--rarity-epic);
+  --color-rarity-legendary: var(--rarity-legendary);
+}
+
+@utility nft-night { background: var(--nft-night); }
+@utility nft-back { background: var(--nft-back); }
+@utility glass { background: var(--glass-bg); border: 1px solid var(--glass-border); }
+@utility btn-cta {
+  background: var(--gradient-cta);
+  color: var(--accent-foreground);
+  transition: transform 180ms ease, filter 180ms ease;
+  &:active { transform: scale(0.98); filter: brightness(1.06); }
+}
+@utility pass-frame { background: var(--pass-frame); box-shadow: var(--pass-glow); }
+@utility pass-number { background: var(--pass-number); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@utility pass-shine {
+  background: var(--pass-shine);
+  background-size: 250% 100%;
+  animation: pass-shine 4.5s ease-in-out infinite;
+  mix-blend-mode: screen;
+}
+@utility nft-star { position: absolute; border-radius: 9999px; background: var(--foreground); animation: nft-twinkle 2.6s ease-in-out infinite; }
+@utility nft-card-in { animation: nft-card-in 0.9s cubic-bezier(0.2, 0.9, 0.25, 1.15) both; }
+@utility nft-float { animation: nft-float 3.6s ease-in-out infinite; }
+
+@keyframes pass-shine {
+  0%, 15% { background-position: 120% 0; }
+  70%, 100% { background-position: -120% 0; }
+}
+@keyframes nft-twinkle { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@keyframes nft-card-in { from { opacity: 0; transform: translateY(40px) scale(0.85); } to { opacity: 1; transform: none; } }
+@keyframes nft-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .pass-shine, .nft-star, .nft-card-in, .nft-float { animation: none; }
+}
