@@ -32,4 +32,4 @@ use the editor.
 ## Airdrop app
 - Single page app at `/` (src/routes/index.tsx); no other routes. Why: owner wants only the Airdrop page.
 - Prices come from CoinGecko via `getPrices` in src/lib/prices.functions.ts (ids: anime, the-open-network = GRAM). Why: free, no key.
-- ANIME withdraws on Ethereum, GRAM on TON; withdrawing requires owning an NFT. Balances/NFT ownership are demo state until a database is connected.
+- ANIME withdraws on Ethereum, GRAM on TON; NFT requirement shown at the final withdraw step. Language = Telegram language_code only when allows_write_to_pm (pressed Start), else English (src/lib/i18n.ts). Rewards in USD converted to ANIME at live price (src/lib/rewards.ts). Balances/NFT ownership are demo state until a database is connected.
