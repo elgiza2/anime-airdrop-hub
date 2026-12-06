@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Wallet, ArrowUpRight, Check, ChevronLeft, ChevronRight, Loader2, PlayCircle, RefreshCw, X } from "lucide-react";
+import { Wallet, ArrowUpRight, Check, ChevronLeft, ChevronRight, Loader2, PlayCircle, X } from "lucide-react";
 import { getPrices, type CoinPrice, type Prices } from "@/lib/prices.functions";
 import { hasPrice, isCachedPrices, PRICE_CACHE_KEY, withCachedPrices } from "@/lib/prices";
 import { EthIcon, TonIcon } from "@/components/airdrop/NetworkIcons";
@@ -48,7 +48,7 @@ const fmt = (n: number, d = 2) => n.toLocaleString("en-US", { maximumFractionDig
 const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: n < 1 ? 6 : 2 });
 
 function Airdrop() {
-  const { data: latestPrices, isError, isFetching, refetch } = useSuspenseQuery(pricesQuery);
+  const { data: latestPrices, isError } = useSuspenseQuery(pricesQuery);
   const [storedPrices, setStoredPrices] = useState<Prices | null>(null);
   const [lang, setLang] = useState<Lang>("en");
   const t = DICTS[lang];
@@ -100,15 +100,8 @@ function Airdrop() {
 
   return (
     <main dir={rtl ? "rtl" : "ltr"} className="min-h-screen bg-background text-foreground">
-      <div className="mx-auto max-w-md px-5 pb-14 pt-6">
-        <header className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold tracking-tight">Airdrop</h1>
-          <button onClick={() => refetch()} aria-label={t.refresh} className="grid size-9 place-items-center rounded-full bg-card text-muted-foreground shadow-sm ring-1 ring-border">
-            <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-          </button>
-        </header>
-
-        <section className="mt-8 text-center">
+      <div className="mx-auto max-w-md px-5 pb-14 pt-8">
+        <section className="mt-6 text-center">
           <p className="text-sm text-muted-foreground">{t.total}</p>
           <p className="mt-2 text-5xl font-semibold tracking-tight" dir="ltr">{usd(total)}</p>
           <p className="mt-2 text-xs text-muted-foreground">{(prices.source === "cache" || isError) && hasPrice(prices) ? t.lastPrice : t.live}</p>
