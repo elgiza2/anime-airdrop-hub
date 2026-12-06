@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Wallet, ArrowUpRight, Bot, Check, ChevronLeft, ChevronRight, Loader2, PlayCircle, RefreshCw, Rocket, X, type LucideIcon } from "lucide-react";
+import { Wallet, ArrowUpRight, Check, ChevronLeft, ChevronRight, Loader2, PlayCircle, RefreshCw, X } from "lucide-react";
 import { getPrices, type CoinPrice, type Prices } from "@/lib/prices.functions";
 import { hasPrice, isCachedPrices, PRICE_CACHE_KEY, withCachedPrices } from "@/lib/prices";
 import { EthIcon, TonIcon } from "@/components/airdrop/NetworkIcons";
@@ -9,8 +9,11 @@ import { DICTS, RTL, pickLang, type Lang } from "@/lib/i18n";
 import { openTelegram, showAdsgramAd, telegramLanguage, webApp } from "@/lib/telegram";
 import { NftExperience } from "@/components/airdrop/NftExperience";
 import { AD_REWARD_USD, TASK_REWARD_USD, usdToAnime } from "@/lib/rewards";
+import { isWithdrawAmountValid } from "@/lib/withdraw";
 import animeCoin from "@/assets/coins/anime.webp";
 import gramCoin from "@/assets/coins/gram.webp";
+import ceyoIcon from "@/assets/tasks/ceyo-telegram.jpg.asset.json";
+import limiIcon from "@/assets/tasks/limi-telegram.jpg.asset.json";
 
 const pricesQuery = queryOptions({ queryKey: ["prices"], queryFn: () => getPrices(), refetchInterval: 60_000 });
 
@@ -30,15 +33,15 @@ export const Route = createFileRoute("/")({
 });
 
 type CoinKey = "anime" | "gram";
-type Coin = { key: CoinKey; symbol: string; img: string; network: "Ethereum" | "TON"; minWithdraw: number };
+type Coin = { key: CoinKey; symbol: string; img: string; network: "Ethereum" | "TON" };
 const COINS: Coin[] = [
-  { key: "anime", symbol: "ANIME", img: animeCoin, network: "Ethereum", minWithdraw: 1000 },
-  { key: "gram", symbol: "GRAM", img: gramCoin, network: "TON", minWithdraw: 5 },
+  { key: "anime", symbol: "ANIME", img: animeCoin, network: "Ethereum" },
+  { key: "gram", symbol: "GRAM", img: gramCoin, network: "TON" },
 ];
-type Task = { id: string; label: "joinCeyo" | "joinLimi"; url: string; icon: LucideIcon };
+type Task = { id: string; label: "joinCeyo" | "joinLimi"; url: string; icon: string };
 const TASKS: Task[] = [
-  { id: "ceyo", label: "joinCeyo", url: "https://t.me/Ceyominibot?startapp", icon: Bot },
-  { id: "limi", label: "joinLimi", url: "https://t.me/Limiappbot?startapp", icon: Rocket },
+  { id: "ceyo", label: "joinCeyo", url: "https://t.me/Ceyominibot?startapp", icon: ceyoIcon.url },
+  { id: "limi", label: "joinLimi", url: "https://t.me/Limiappbot?startapp", icon: limiIcon.url },
 ];
 
 const fmt = (n: number, d = 2) => n.toLocaleString("en-US", { maximumFractionDigits: d });
@@ -149,7 +152,7 @@ function Airdrop() {
               const st = taskState[task.id] ?? "idle";
               return (
                 <div key={task.id} className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-4 ${i ? "border-t border-border" : ""}`}>
-                  <div className="grid size-11 place-items-center rounded-2xl bg-secondary text-accent"><task.icon className="size-5" strokeWidth={1.8} /></div>
+                  <img src={task.icon} alt="" width={44} height={44} className="size-11 rounded-2xl object-cover shadow-sm ring-1 ring-border" />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{t[task.label]}</p>
                     <Reward usdAmt={TASK_REWARD_USD} price={animePrice} />
@@ -224,7 +227,7 @@ function WithdrawSheet({ coin, balance, price, t, Chevron, onClose }: {
   const eth = coin.network === "Ethereum";
   const n = Number(amount);
   const addrOk = (eth ? ETH_RE : TON_RE).test(address.trim());
-  const amtOk = n >= coin.minWithdraw && n <= balance;
+  const amtOk = isWithdrawAmountValid(n, balance);
 
   if (step === "nft") {
     return <NftExperience t={t} Chevron={Chevron} onBack={() => setStep("form")} onClose={onClose} onPaid={() => setStep("paid")} />;
@@ -295,9 +298,7 @@ function WithdrawSheet({ coin, balance, price, t, Chevron, onClose }: {
                 <button type="button" onClick={() => setAmount(String(balance))} className="rounded-lg bg-card px-2.5 py-1.5 text-[0.65rem] font-bold text-accent ring-1 ring-border">{t.max}</button>
                 <span className="ms-3 text-xs font-semibold text-muted-foreground">{coin.symbol}</span>
               </div>
-              <span className="mt-1.5 block text-xs text-muted-foreground" dir="ltr">
-                {t.min} {fmt(coin.minWithdraw)} {coin.symbol}{price && n > 0 ? ` · ≈ ${usd(n * price.usd)}` : ""}
-              </span>
+              {price && n > 0 && <span className="mt-1.5 block text-xs text-muted-foreground" dir="ltr">≈ {usd(n * price.usd)}</span>}
             </label>
 
             <button type="button" disabled={!addrOk || !amtOk} onClick={() => setStep("nft")}
