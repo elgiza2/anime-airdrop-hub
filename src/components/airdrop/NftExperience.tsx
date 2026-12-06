@@ -4,10 +4,6 @@ import { DICTS } from "@/lib/i18n";
 import { connectNftWallet, NFT_PRICE_TON, payForNft, watchNftWallet } from "@/lib/nft-payment";
 import { webApp } from "@/lib/telegram";
 import { TonIcon } from "@/components/airdrop/NetworkIcons";
-import wings from "@/assets/nft/nft-wings.jpg";
-import scout from "@/assets/nft/nft-scout-flight.jpg";
-import colossal from "@/assets/nft/nft-colossal.jpg";
-import golden from "@/assets/nft/nft-golden-core.jpg";
 
 const STARS = Array.from({ length: 60 }, (_, i) => {
   const random = (n: number) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
@@ -16,22 +12,6 @@ const STARS = Array.from({ length: 60 }, (_, i) => {
     size: +(1 + random(3) * 2.2).toFixed(2), delay: +(random(4) * 2.6).toFixed(2),
   };
 });
-const DESIGNS = [
-  { image: wings, rarity: "common", label: "أجنحة الحرية" },
-  { image: scout, rarity: "rare", label: "كشّاف السماء" },
-  { image: colossal, rarity: "epic", label: "عملاق القمر الأحمر" },
-  { image: golden, rarity: "legendary", label: "القلب الذهبي" },
-] as const;
-const RARITY = {
-  common: "عادي", rare: "نادر", epic: "أسطوري", legendary: "خرافي",
-} as const;
-const RARITY_CLASS = {
-  common: "text-rarity-common border-rarity-common/50",
-  rare: "text-rarity-rare border-rarity-rare/50",
-  epic: "text-rarity-epic border-rarity-epic/50",
-  legendary: "text-rarity-legendary border-rarity-legendary/60",
-} as const;
-
 type Props = {
   t: (typeof DICTS)["en"];
   Chevron: typeof ChevronLeft;
@@ -103,20 +83,6 @@ export function NftExperience({ t, Chevron, onBack, onClose, onPaid }: Props) {
         </section>
 
         <p className="mx-auto mt-4 max-w-xs text-center text-xs leading-relaxed text-foreground/65">{t.nftBody}</p>
-
-        <section className="mt-5">
-          <div className="mb-2 flex items-center justify-between text-xs text-foreground/65">
-            <span>{t.nftCollection}</span><span dir="ltr">4 NFTs</span>
-          </div>
-          <div className="grid grid-cols-4 gap-2" dir="ltr">
-            {DESIGNS.map((design) => (
-              <div key={design.label} className={`overflow-hidden rounded-xl border bg-background/40 ${RARITY_CLASS[design.rarity]}`}>
-                <img src={design.image} alt={design.label} width={816} height={816} className="aspect-square w-full object-cover" loading="lazy" />
-                <p className="py-1 text-center text-[0.6rem] font-semibold">{RARITY[design.rarity]}</p>
-              </div>
-            ))}
-          </div>
-        </section>
 
         <section className="glass mt-4 rounded-2xl p-4">
           <div className="flex items-center justify-between">

@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Wallet, ArrowUpRight, Check, ChevronLeft, ChevronRight, Loader2, PlayCircle, RefreshCw, X } from "lucide-react";
-import { getPrices, type CoinPrice } from "@/lib/prices.functions";
+import { Wallet, ArrowUpRight, Bot, Check, ChevronLeft, ChevronRight, Loader2, PlayCircle, RefreshCw, Rocket, X, type LucideIcon } from "lucide-react";
+import { getPrices, type CoinPrice, type Prices } from "@/lib/prices.functions";
+import { hasPrice, isCachedPrices, PRICE_CACHE_KEY, withCachedPrices } from "@/lib/prices";
 import { EthIcon, TonIcon } from "@/components/airdrop/NetworkIcons";
 import { DICTS, RTL, pickLang, type Lang } from "@/lib/i18n";
 import { openTelegram, showAdsgramAd, telegramLanguage, webApp } from "@/lib/telegram";
@@ -34,17 +35,18 @@ const COINS: Coin[] = [
   { key: "anime", symbol: "ANIME", img: animeCoin, network: "Ethereum", minWithdraw: 1000 },
   { key: "gram", symbol: "GRAM", img: gramCoin, network: "TON", minWithdraw: 5 },
 ];
-type Task = { id: string; label: "joinCeyo" | "joinLimi"; url: string; icon: string };
+type Task = { id: string; label: "joinCeyo" | "joinLimi"; url: string; icon: LucideIcon };
 const TASKS: Task[] = [
-  { id: "ceyo", label: "joinCeyo", url: "https://t.me/Ceyominibot?startapp", icon: "C" },
-  { id: "limi", label: "joinLimi", url: "https://t.me/Limiappbot?startapp", icon: "L" },
+  { id: "ceyo", label: "joinCeyo", url: "https://t.me/Ceyominibot?startapp", icon: Bot },
+  { id: "limi", label: "joinLimi", url: "https://t.me/Limiappbot?startapp", icon: Rocket },
 ];
 
 const fmt = (n: number, d = 2) => n.toLocaleString("en-US", { maximumFractionDigits: d });
 const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: n < 1 ? 6 : 2 });
 
 function Airdrop() {
-  const { data: prices, isFetching, refetch } = useSuspenseQuery(pricesQuery);
+  const { data: latestPrices, isError, isFetching, refetch } = useSuspenseQuery(pricesQuery);
+  const [storedPrices, setStoredPrices] = useState<Prices | null>(null);
   const [lang, setLang] = useState<Lang>("en");
   const t = DICTS[lang];
   const rtl = RTL.includes(lang);
@@ -61,8 +63,20 @@ function Airdrop() {
     setLang(l);
     document.documentElement.lang = l;
     document.documentElement.dir = RTL.includes(l) ? "rtl" : "ltr";
+    try {
+      const cached: unknown = JSON.parse(localStorage.getItem(PRICE_CACHE_KEY) ?? "null");
+      if (isCachedPrices(cached)) setStoredPrices(cached);
+    } catch { /* Ignore unavailable or malformed browser storage. */ }
   }, []);
 
+  useEffect(() => {
+    if (!hasPrice(latestPrices)) return;
+    setStoredPrices(latestPrices);
+    try { localStorage.setItem(PRICE_CACHE_KEY, JSON.stringify(latestPrices)); }
+    catch { /* Prices still remain available for this session. */ }
+  }, [latestPrices]);
+
+  const prices = useMemo(() => withCachedPrices(latestPrices, storedPrices), [latestPrices, storedPrices]);
   const priceOf = (k: CoinKey): CoinPrice | null => prices[k];
   const animePrice = priceOf("anime")?.usd ?? null;
   const total = useMemo(() => COINS.reduce((s, c) => s + balances[c.key] * (priceOf(c.key)?.usd ?? 0), 0), [balances, prices]);
@@ -94,7 +108,7 @@ function Airdrop() {
         <section className="mt-8 text-center">
           <p className="text-sm text-muted-foreground">{t.total}</p>
           <p className="mt-2 text-5xl font-semibold tracking-tight" dir="ltr">{usd(total)}</p>
-          <p className="mt-2 text-xs text-muted-foreground">{t.live}</p>
+          <p className="mt-2 text-xs text-muted-foreground">{(prices.source === "cache" || isError) && hasPrice(prices) ? t.lastPrice : t.live}</p>
         </section>
 
         <section className="mt-8 overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-border">
@@ -135,7 +149,7 @@ function Airdrop() {
               const st = taskState[task.id] ?? "idle";
               return (
                 <div key={task.id} className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-4 ${i ? "border-t border-border" : ""}`}>
-                  <div className="grid size-11 place-items-center rounded-2xl bg-secondary text-base font-bold">{task.icon}</div>
+                  <div className="grid size-11 place-items-center rounded-2xl bg-secondary text-accent"><task.icon className="size-5" strokeWidth={1.8} /></div>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{t[task.label]}</p>
                     <Reward usdAmt={TASK_REWARD_USD} price={animePrice} />

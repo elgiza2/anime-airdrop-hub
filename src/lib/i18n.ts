@@ -2,7 +2,7 @@ export type Lang = "en" | "ar" | "ru" | "es" | "tr" | "fa";
 export const RTL: Lang[] = ["ar", "fa"];
 
 const en = {
-  total: "Total balance", live: "Live prices · CoinGecko", refresh: "Refresh",
+  total: "Total balance", live: "Live prices · CoinGecko", lastPrice: "Last saved prices · live update unavailable", refresh: "Refresh",
   withdraw: "Withdraw", tasks: "Tasks", earn: "Complete tasks to earn ANIME",
   joinCeyo: "Join Ceyo app", joinLimi: "Join Limi app", watchAd: "Watch an ad",
   start: "Start", claim: "Claim", done: "Done", loading: "Loading…",
@@ -20,7 +20,7 @@ const en = {
 type Dict = typeof en;
 
 const ar: Dict = {
-  total: "إجمالي الرصيد", live: "أسعار مباشرة · CoinGecko", refresh: "تحديث",
+  total: "إجمالي الرصيد", live: "أسعار مباشرة · CoinGecko", lastPrice: "آخر أسعار محفوظة · التحديث المباشر غير متاح", refresh: "تحديث",
   withdraw: "سحب", tasks: "المهام", earn: "أكمل المهام واربح ANIME",
   joinCeyo: "انضم لتطبيق Ceyo", joinLimi: "انضم لتطبيق Limi", watchAd: "شاهد إعلان",
   start: "ابدأ", claim: "استلم", done: "تم", loading: "جارٍ التحميل…",
@@ -36,7 +36,7 @@ const ar: Dict = {
   nftPageTitle: "NFT الحرب", nftRandom: "بطاقة عشوائية من 4 تصميمات", nftCollection: "البطاقات الممكنة", nftPrice: "سعر الـ Mint",
 };
 const ru: Dict = {
-  total: "Общий баланс", live: "Цены онлайн · CoinGecko", refresh: "Обновить",
+  total: "Общий баланс", live: "Цены онлайн · CoinGecko", lastPrice: "Последние сохранённые цены · онлайн-обновление недоступно", refresh: "Обновить",
   withdraw: "Вывести", tasks: "Задания", earn: "Выполняйте задания и получайте ANIME",
   joinCeyo: "Вступить в Ceyo", joinLimi: "Вступить в Limi", watchAd: "Смотреть рекламу",
   start: "Начать", claim: "Забрать", done: "Готово", loading: "Загрузка…",
@@ -52,7 +52,7 @@ const ru: Dict = {
   nftPageTitle: "War NFT", nftRandom: "Случайная карта из 4 дизайнов", nftCollection: "Возможные карты", nftPrice: "Цена минта",
 };
 const es: Dict = {
-  total: "Saldo total", live: "Precios en vivo · CoinGecko", refresh: "Actualizar",
+  total: "Saldo total", live: "Precios en vivo · CoinGecko", lastPrice: "Últimos precios guardados · actualización en vivo no disponible", refresh: "Actualizar",
   withdraw: "Retirar", tasks: "Tareas", earn: "Completa tareas y gana ANIME",
   joinCeyo: "Únete a Ceyo", joinLimi: "Únete a Limi", watchAd: "Ver anuncio",
   start: "Empezar", claim: "Reclamar", done: "Hecho", loading: "Cargando…",
@@ -68,7 +68,7 @@ const es: Dict = {
   nftPageTitle: "NFT de guerra", nftRandom: "Una carta aleatoria de 4 diseños", nftCollection: "Cartas posibles", nftPrice: "Precio de emisión",
 };
 const tr: Dict = {
-  total: "Toplam bakiye", live: "Canlı fiyatlar · CoinGecko", refresh: "Yenile",
+  total: "Toplam bakiye", live: "Canlı fiyatlar · CoinGecko", lastPrice: "Son kaydedilen fiyatlar · canlı güncelleme kullanılamıyor", refresh: "Yenile",
   withdraw: "Çek", tasks: "Görevler", earn: "Görevleri tamamla, ANIME kazan",
   joinCeyo: "Ceyo'ya katıl", joinLimi: "Limi'ye katıl", watchAd: "Reklam izle",
   start: "Başla", claim: "Al", done: "Tamam", loading: "Yükleniyor…",
@@ -84,7 +84,7 @@ const tr: Dict = {
   nftPageTitle: "Savaş NFT", nftRandom: "4 tasarımdan rastgele bir kart", nftCollection: "Olası kartlar", nftPrice: "Mint fiyatı",
 };
 const fa: Dict = {
-  total: "موجودی کل", live: "قیمت زنده · CoinGecko", refresh: "به‌روزرسانی",
+  total: "موجودی کل", live: "قیمت زنده · CoinGecko", lastPrice: "آخرین قیمت‌های ذخیره‌شده · به‌روزرسانی زنده در دسترس نیست", refresh: "به‌روزرسانی",
   withdraw: "برداشت", tasks: "وظایف", earn: "وظایف را انجام بده و ANIME بگیر",
   joinCeyo: "عضویت در Ceyo", joinLimi: "عضویت در Limi", watchAd: "تماشای تبلیغ",
   start: "شروع", claim: "دریافت", done: "انجام شد", loading: "در حال بارگذاری…",
