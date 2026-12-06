@@ -73,7 +73,7 @@
   --color-success: var(--success);
   --color-eth: var(--eth);
   --color-ton: var(--ton);
-  --font-sans: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-sans: "Inter", "IBM Plex Sans Arabic", system-ui, sans-serif;
 }
 
 :root {
