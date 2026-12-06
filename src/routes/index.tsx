@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Loader2, Lock, PlayCircle, RefreshCw, X } from "lucide-react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Wallet, ArrowUpRight, Check, ChevronLeft, ChevronRight, Loader2, Lock, PlayCircle, RefreshCw, X } from "lucide-react";
 import { getPrices, type CoinPrice } from "@/lib/prices.functions";
 import { EthIcon, TonIcon } from "@/components/airdrop/NetworkIcons";
 import { DICTS, RTL, pickLang, type Lang } from "@/lib/i18n";
 import { openTelegram, showAdsgramAd, telegramLanguage, webApp } from "@/lib/telegram";
+import { NFT_PRICE_TON, payForNft } from "@/lib/nft-payment";
 import { AD_REWARD_USD, TASK_REWARD_USD, usdToAnime } from "@/lib/rewards";
 import animeCoin from "@/assets/coins/anime.webp";
 import gramCoin from "@/assets/coins/gram.webp";
@@ -185,6 +186,17 @@ function ActionBtn({ state, onClick, labels }: { state: "idle" | "started" | "do
   );
 }
 
+const EXCHANGES = [
+  { id: "binance", name: "Binance", domain: "binance.com" },
+  { id: "bybit", name: "Bybit", domain: "bybit.com" },
+  { id: "okx", name: "OKX", domain: "okx.com" },
+  { id: "bitget", name: "Bitget", domain: "bitget.com" },
+  { id: "kucoin", name: "KuCoin", domain: "kucoin.com" },
+  { id: "mexc", name: "MEXC", domain: "mexc.com" },
+  { id: "gate", name: "Gate", domain: "gate.com" },
+] as const;
+const logo = (d: string) => `https://www.google.com/s2/favicons?domain=${d}&sz=64`;
+
 const ETH_RE = /^0x[a-fA-F0-9]{40}$/;
 const TON_RE = /^(?:[EU]Q[A-Za-z0-9_-]{46}|-?[01]:[a-fA-F0-9]{64})$/;
 
@@ -193,7 +205,17 @@ function WithdrawSheet({ coin, balance, price, t, Chevron, onClose }: {
 }) {
   const [address, setAddress] = useState("");
   const [amount, setAmount] = useState("");
-  const [step, setStep] = useState<"form" | "nft">("form");
+  const [step, setStep] = useState<"form" | "nft" | "paid">("form");
+  const [dest, setDest] = useState<string>("wallet");
+  const ex = EXCHANGES.find((e) => e.id === dest);
+  const [paying, setPaying] = useState(false);
+  const [payErr, setPayErr] = useState("");
+  const buy = async () => {
+    setPaying(true); setPayErr("");
+    try { await payForNft(); setStep("paid"); webApp()?.HapticFeedback?.notificationOccurred("success"); }
+    catch { setPayErr(t.payFail); }
+    finally { setPaying(false); }
+  };
   const eth = coin.network === "Ethereum";
   const n = Number(amount);
   const addrOk = (eth ? ETH_RE : TON_RE).test(address.trim());
@@ -211,7 +233,13 @@ function WithdrawSheet({ coin, balance, price, t, Chevron, onClose }: {
           <button onClick={onClose} aria-label={t.close} className="grid size-8 place-items-center rounded-full bg-secondary"><X className="size-4" /></button>
         </div>
 
-        {step === "nft" ? (
+        {step === "paid" ? (
+          <div className="py-10 text-center">
+            <div className="mx-auto grid size-14 place-items-center rounded-full bg-success text-primary-foreground"><Check className="size-7" /></div>
+            <p className="mt-4 font-semibold">{t.paid}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{t.sentBody} {coin.network}</p>
+          </div>
+        ) : step === "nft" ? (
           <div className="pt-6 text-center">
             <div className="relative mx-auto size-28">
               <img src={nftArt} alt="NFT" className="size-28 rounded-3xl object-cover" />
@@ -219,9 +247,10 @@ function WithdrawSheet({ coin, balance, price, t, Chevron, onClose }: {
             </div>
             <p className="mt-5 text-lg font-semibold">{t.nftTitle}</p>
             <p className="mx-auto mt-1 max-w-xs text-sm text-muted-foreground">{t.nftBody}</p>
-            <button className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground">
-              <TonIcon className="size-4" /> {t.buyNft}
+            <button onClick={buy} disabled={paying} className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground disabled:opacity-50">
+              {paying ? <Loader2 className="size-4 animate-spin" /> : <TonIcon className="size-4" />} {t.buyNft} · {NFT_PRICE_TON} TON
             </button>
+            {payErr && <p className="mt-2 text-xs text-destructive">{payErr}</p>}
             <button onClick={() => setStep("form")} className="mt-2 w-full py-2 text-sm text-muted-foreground">{t.back}</button>
           </div>
         ) : (
@@ -230,8 +259,23 @@ function WithdrawSheet({ coin, balance, price, t, Chevron, onClose }: {
               {eth ? <EthIcon className="h-4 w-4" /> : <TonIcon className="size-4" />}
               <span className="font-medium">{t.network}: {coin.network}</span>
             </div>
+            <div>
+              <span className="text-xs text-muted-foreground">{t.sendTo}</span>
+              <div className="mt-1.5 -mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
+                <DestChip active={dest === "wallet"} onClick={() => setDest("wallet")} label={t.myWallet} icon={<Wallet className="size-4" />} />
+                {EXCHANGES.map((e) => (
+                  <DestChip key={e.id} active={dest === e.id} onClick={() => setDest(e.id)} label={e.name}
+                    icon={<img src={logo(e.domain)} alt="" width={16} height={16} className="size-4 rounded" loading="lazy" />} />
+                ))}
+              </div>
+              {ex && (
+                <p className="mt-2 rounded-2xl bg-secondary px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+                  {t.exHint.replace("{ex}", ex.name).replace("{coin}", coin.symbol).replace("{net}", coin.network)}
+                </p>
+              )}
+            </div>
             <label className="block">
-              <span className="text-xs text-muted-foreground">{t.address}</span>
+              <span className="text-xs text-muted-foreground">{ex ? `${t.depositAddr} · ${ex.name}` : t.address}</span>
               <input dir="ltr" value={address} onChange={(e) => setAddress(e.target.value)} placeholder={eth ? "0x…" : "UQ…"}
                 className="mt-1 w-full rounded-2xl border border-input bg-background px-4 py-3 font-mono text-sm outline-hidden focus:border-ring" />
               {address && !addrOk && <span className="mt-1 block text-xs text-destructive">{t.invalidAddr}</span>}
@@ -255,5 +299,14 @@ function WithdrawSheet({ coin, balance, price, t, Chevron, onClose }: {
         )}
       </div>
     </div>
+  );
+}
+
+function DestChip({ active, onClick, label, icon }: { active: boolean; onClick: () => void; label: string; icon: ReactNode }) {
+  return (
+    <button type="button" onClick={onClick}
+      className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium ring-1 ${active ? "bg-primary text-primary-foreground ring-primary" : "bg-card text-foreground ring-border"}`}>
+      {icon}{label}
+    </button>
   );
 }
