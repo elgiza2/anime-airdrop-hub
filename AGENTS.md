@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Airdrop app
+- Single page app at `/` (src/routes/index.tsx); no other routes. Why: owner wants only the Airdrop page.
+- Prices come from CoinGecko via `getPrices` in src/lib/prices.functions.ts (ids: anime, the-open-network = GRAM). Why: free, no key.
+- ANIME withdraws on Ethereum, GRAM on TON; withdrawing requires owning an NFT. Balances/NFT ownership are demo state until a database is connected.
