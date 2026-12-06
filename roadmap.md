@@ -1,4 +1,6 @@
-# Roadmap
-- [x] NFT purchase 5 TON via TON Connect
-- [x] Withdraw to exchanges (Binance, Bybit, ...) with short deposit-address hint
-- [ ] Database: real balances, task verification, NFT ownership (waits on owner)
+# المهام الحالية
+
+- [ ] تحسين تصميم نافذة السحب لتكون أوضح وأنظف على الموبايل.
+- [ ] استيراد شكل صفحة NFT القديمة من المستودع داخل خطوة الشراء.
+- [ ] إصلاح تعليق زر شراء NFT ورابط ربط محفظة TON.
+- [ ] تجربة السحب وفتح ربط المحفظة والتحقق من عدم وجود أخطاء.
